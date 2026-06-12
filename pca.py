@@ -1,58 +1,25 @@
-# Import libraries
-import pandas as pd
-import matplotlib.pyplot as plt
-
-from sklearn.datasets import load_iris
-from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.datasets import load_iris
 
-# Load Iris Dataset
+# Example data replace with your actual data
 iris = load_iris()
-
-# Features and Target
 X = iris.data
 y = iris.target
 
-# Standardize the data
-scaler = StandardScaler()
-X_scaled = scaler.fit_transform(X)
+# Instantiate  PCA model 
 
-# Apply PCA (Reduce 4 features to 2 Principal Components)
-pca = PCA(n_components=2)
-X_pca = pca.fit_transform(X_scaled)
+pca = PCA(n_components= 2)
 
-# Create DataFrame
-pca_df = pd.DataFrame(
-    data=X_pca,
-    columns=['Principal Component 1', 'Principal Component 2']
-)
+# Fit the transformation  in to data
+X_pca = pca.fit_transform(X)
 
-pca_df['Species'] = y
+# Visualize the reduced-dimentional data
 
-# Display first 5 rows
-print(pca_df.head())
-
-# Explained Variance Ratio
-print("\nExplained Variance Ratio:")
-print(pca.explained_variance_ratio_)
-
-# Visualization
-plt.figure(figsize=(8,6))
-
-colors = ['red', 'green', 'blue']
-labels = iris.target_names
-
-for i in range(3):
-    plt.scatter(
-        pca_df.loc[pca_df['Species'] == i, 'Principal Component 1'],
-        pca_df.loc[pca_df['Species'] == i, 'Principal Component 2'],
-        c=colors[i],
-        label=labels[i]
-    )
-
+sns.scatterplot(x= X_pca[:, 0], y = X_pca[:, 1], hue= y, palette= 'viridis', s=50)
+plt.title('PCA: Iris Dataset')
 plt.xlabel('Principal Component 1')
 plt.ylabel('Principal Component 2')
-plt.title('PCA on Iris Dataset')
 plt.legend()
-plt.grid(True)
 plt.show()
